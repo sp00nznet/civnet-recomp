@@ -47,7 +47,25 @@ Nearly all of this went into pcrecomp's Win16 host (PRs #179 and up).
    (a crash in the leader-name box); OpenFile ignored OF_CREATE, so the
    autosave failed and its error box blocked the first turn.
 
+10. **Windows off the frame.** The game screen came up black: `MapWindowPoints`
+    went through the real desktop, not the guest's 640x480 screen.
+11. **Its own controls.** CivNet builds its text boxes, statics and scroll bars
+    on Windows' own classes, so the host now gives it real ones.
+12. **Pop-ups.** They are children of the frame here, and Windows doesn't
+    activate children: the city-name box sat under the map with no keyboard.
+    The host stacks and activates them itself. The game also disables its frame
+    behind a dialog, which took the mouse from the dialog; the frame now turns
+    input away without being disabled.
+13. **Saves.** `_hwrite` was a stub. Then files came out at 19 MB: the
+    compressor divides selectors by 8 to subtract huge pointers, as Windows
+    spaces them. Hence `--selector-step 8` and `.selector_step = 8`.
+14. **Minutes in.** Window handles, WinG surfaces and DCs were never given
+    back, and a reused memory block took a new selector each time. The 65th
+    surface or the 256th window ended the game. All are recycled now.
+15. **Stray lines** across the reports: the pen position of a WinG DC was
+    never kept, so every line started at 0,0.
+
 ## Next
 
-- Text inside the game's own list and edit controls (tribe and leader names).
-- ShowScrollBar, GetScrollRange; WIN87EM's `__fpmath`.
+- Play on: wars, wonders, the later ages.
+- Sound and music.

@@ -12,9 +12,10 @@ build\civnet.exe
 
 `CIVNET_KEYS` takes `S:enter`, `S:esc`, `S:space`, `S:tab`, `S:up`, `S:down`, `S:left`, `S:right`, `S:item:N`, `S:pop:x:y`, `S:click:x:y` (client
 coordinates of the main window), `S:quit`, `S:ring` (print the recent lifted
-calls), `S:peek:SEG:OFF:N`, and `S:snap` (with
+calls), `S:peek:SEG:OFF:N`, `S:cmd:ID` (a menu command), `S:tree` (the window tree), and `S:snap` (with
 `RECOMP_DUMP_BLIT=snap99999999`, every WinG surface to `RECOMP_DUMP_DIR`).
 
 Enter at each prompt walks from the intro through the menus to the game
-screen; arrow keys move the settlers. The game opens a window, so run it
+screen; arrow keys move the settlers. `RECOMP_FILE=name` answers the
+open and save dialogs. A click on a disabled window is refused, as a mouse's is. The game opens a window, so run it
 muted on a virtual monitor (offstage) rather than on a real screen.

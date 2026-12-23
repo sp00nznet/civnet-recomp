@@ -6,12 +6,11 @@
   38,147 functions, 2 unresolved, with no IDA.
 - From the intro movies through every setup screen to the first turn, the map
   drawn and the settlers moving.
+- Found a city, end turns, every report window, save and load.
 - Setup.cmd, from the ZIP download to a shortcut.
 
 ## Next
-- Labels in the game's own list and edit controls; typing a leader name.
-- ShowScrollBar, GetScrollRange, WIN87EM `__fpmath`.
-- Play on: found a city, end turns (the settlers already move).
+- Play on: wars, wonders, the later ages.
 
 ## Then
 - Sound and music; then multiplayer over SMEDSNET.

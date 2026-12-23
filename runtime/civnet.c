@@ -76,26 +76,8 @@ void int_handler(CPU *cpu, int vec)
 
 /* ---- CIVNET_SHOT="S:file.bmp,...": the game's window at S seconds ---------- */
 
-static struct { double at; char path[MAX_PATH]; } g_shots[64];
+static struct { double at; char path[MAX_PATH]; } g_shots[1024];
 static int g_nshots;
-
-/* A child window's surface, copied into the capture at its place. EnumChildWindows
- * walks parents before their children, so nested children land on top. */
-static HDC g_comp_dc;
-static HWND g_comp_top;
-static BOOL CALLBACK comp_child(HWND c, LPARAM lp)
-{
-    (void)lp;
-    if (!IsWindowVisible(c)) return TRUE;
-    RECT r;
-    GetClientRect(c, &r);
-    POINT o = { 0, 0 };
-    MapWindowPoints(c, g_comp_top, &o, 1);
-    HDC dc = GetDC(c);
-    BitBlt(g_comp_dc, o.x, o.y, r.right, r.bottom, dc, 0, 0, SRCCOPY);
-    ReleaseDC(c, dc);
-    return TRUE;
-}
 
 static void shot_window(HWND w, const char *path)
 {
@@ -106,9 +88,11 @@ static void shot_window(HWND w, const char *path)
     void *bits;
     HBITMAP bm = CreateDIBSection(wdc, &bi, DIB_RGB_COLORS, &bits, NULL, 0);
     HGDIOBJ old = SelectObject(mdc, bm);
-    BitBlt(mdc, 0, 0, r.right, r.bottom, wdc, 0, 0, SRCCOPY);   /* the window's own surface */
-    g_comp_dc = mdc; g_comp_top = w;
-    EnumChildWindows(w, comp_child, 0);                         /* and each child's, on top */
+    /* The game's own surface, children included -- never the screen, where any
+       other program's window could be in the picture. */
+    HDC sdc = GetDCEx(w, NULL, DCX_CACHE);
+    BitBlt(mdc, 0, 0, r.right, r.bottom, sdc, 0, 0, SRCCOPY);
+    ReleaseDC(w, sdc);
     GdiFlush();
     DWORD stride = ((DWORD)r.right * 3 + 3) & ~3u, size = stride * r.bottom;
     BITMAPFILEHEADER fh = { 0x4D42, sizeof fh + sizeof bi.bmiHeader + size, 0, 0, sizeof fh + sizeof bi.bmiHeader };
@@ -151,13 +135,19 @@ static void shot(const char *path)
     EnumWindows(shot_each, 0);
 }
 
-/* CIVNET_KEYS="S:key,S:click:x:y,..." posts input to the game's own windows:
+/* CIVNET_KEYS="S:key,S:click:x:y,S:tree,..." posts input to the game's own windows:
  * a key (esc enter space tab up down left right, a letter or digit) to the
  * main window, a click at client coordinates of the main window to whichever
  * child is there. Merged with the shots, by time. */
 static HWND main_window(void)
 {
-    HWND w = FindWindowA(NULL, "Sid Meier's CivNet");
+    /* This process's own: several can run side by side. */
+    DWORD pid = 0;
+    HWND w = NULL;
+    while ((w = FindWindowExA(NULL, w, NULL, "Sid Meier's CivNet"))) {
+        GetWindowThreadProcessId(w, &pid);
+        if (pid == GetCurrentProcessId()) break;
+    }
     return w;
 }
 
@@ -184,8 +174,33 @@ static void find_dialog(HWND top)
     }
 }
 
+/* tree: every window of the game, with its place on its parent. */
+static BOOL CALLBACK tree_child(HWND c, LPARAM lp)
+{
+    char t[40] = "", cls[40] = "";
+    WCHAR wt[40];
+    RECT r;
+    HWND p = GetParent(c);
+    InternalGetWindowText(c, wt, 40);
+    WideCharToMultiByte(CP_ACP, 0, wt, -1, t, sizeof t, NULL, NULL);
+    GetClassNameA(c, cls, sizeof cls);
+    GetWindowRect(c, &r);
+    MapWindowPoints(NULL, p, (POINT *)&r, 2);
+    fprintf(stderr, "[tree] %p in %p %s \"%s\" (%ld,%ld)-(%ld,%ld) %s\n", (void *)c, (void *)p, cls, t,
+            r.left, r.top, r.right, r.bottom,
+            IsWindowVisible(c) ? "shown" : GetWindowLongA(c, GWL_STYLE) & WS_VISIBLE ? "parent hidden" : "hidden");
+    (void)lp;
+    return TRUE;
+}
+
 static void act(const char *what)
 {
+    if (!strncmp(what, "cmd:", 4)) {   /* a menu command, by id */
+        PostMessageA(main_window(), WM_COMMAND, atoi(what + 4), 0);
+        fprintf(stderr, "[keys] %s\n", what);
+        return;
+    }
+    if (!strcmp(what, "tree")) { tree_child(main_window(), 0); EnumChildWindows(main_window(), tree_child, 0); return; }
     if (!strcmp(what, "ring")) { void dump_fn_ring(int n); dump_fn_ring(60); return; }
     if (!strcmp(what, "snap")) { extern volatile int recomp_snap_req; recomp_snap_req = 1; return; }
     if (!strncmp(what, "peek:", 5)) {   /* peek:SEG:OFF:N (hex) - guest bytes */
@@ -246,6 +261,11 @@ static void act(const char *what)
             if (!c || c == w) break;
             w = c;
         }
+        for (HWND d = w; d; d = GetAncestor(d, GA_PARENT))   /* a real mouse can't reach it either */
+            if (!IsWindowEnabled(d)) {
+                fprintf(stderr, "[keys] click %d,%d: window %p is disabled\n", x, y, (void *)d);
+                return;
+            }
         POINT q = p;
         ScreenToClient(w, &q);
         LPARAM lp = MAKELPARAM(q.x, q.y);
@@ -266,10 +286,15 @@ static void act(const char *what)
     /* To the pop-up when one is open (a menu, a dialog), else the main window. */
     find_dialog(top);
     HWND f = g_pop ? g_pop : top;
+    GUITHREADINFO gi = { sizeof gi };
+    if (GetGUIThreadInfo(GetWindowThreadProcessId(top, NULL), &gi) && gi.hwndFocus
+        && (gi.hwndFocus == f || IsChild(f, gi.hwndFocus))) f = gi.hwndFocus;   /* a text box in it */
     PostMessageA(f, WM_KEYDOWN, vk, lp);
     if (vk >= '0' && vk <= 'Z') PostMessageA(f, WM_CHAR, what[0], lp);
     PostMessageA(f, WM_KEYUP, vk, lp | 0xC0000000);
-    fprintf(stderr, "[keys] %s\n", what);
+    char cls[40] = "";
+    GetClassNameA(f, cls, sizeof cls);
+    fprintf(stderr, "[keys] %s -> %p %s (focus %p, pop-up %p)\n", what, (void *)f, cls, (void *)gi.hwndFocus, (void *)g_pop);
 }
 
 static DWORD WINAPI shot_thread(LPVOID p)
@@ -293,7 +318,7 @@ static int by_time(const void *a, const void *b)
 
 static void parse_due(const char *s, int action)
 {
-    while (s && *s && g_nshots < 64) {
+    while (s && *s && g_nshots < 1024) {
         char *end;
         g_shots[g_nshots].at = strtod(s, &end);
         if (*end != ':') break;
@@ -327,6 +352,7 @@ const RecompGame recomp_game = {
     /* Real child and pop-up windows that it moves and sizes (the intro movie,
        its zooming dialogs): each keeps its own geometry. */
     .real_windows = 1,
+    .selector_step = 8,                /* tools/relift.py */
     /* Its framework unlinks a window from its parent in WM_DESTROY. */
     .destroy_message = 1,
     /* Its WinG surfaces show through the palette it realises and animates. */
