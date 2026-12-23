@@ -39,6 +39,9 @@ def main():
     run(sys.executable, os.path.join(PC, 'tools', 'ne', 'ne_link.py'),
         '--work', 'work',
         '--prefix', 'recomp',
+        # As on Windows: the save compressor divides selectors by 8 itself.
+        # Pairs with .selector_step in runtime/civnet.c.
+        '--selector-step', '8',
         '--shims', os.path.join(PC, 'runtime', 'win16', 'host'), '--shims', 'runtime',
         *MODULES)
     run(sys.executable, os.path.join(PC, 'tools', 'ne', 'patch_borland_eh.py'),

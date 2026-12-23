@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Playable: found cities, end turns, meet other civilizations, open the
+  reports and the Civilopedia, save and load. Needs pcrecomp's
+  `win16-civnet-play` changes.
+- Test keys `cmd:ID` and `tree`; scripted clicks respect disabled windows.
+
+### Fixed
+- Text boxes were blank, dialogs opened under the map or ignored the mouse,
+  saves were not written, and the game stopped after about 250 windows.
+
 ## [0.1.0] - 2026-11-20
 
 ### Removed

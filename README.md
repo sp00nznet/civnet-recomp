@@ -13,7 +13,7 @@ Built on the [pcrecomp](https://github.com/sp00nznet/pcrecomp) toolchain
 house style as the [Space Bucks](https://github.com/sp00nznet/spacebucks-recomp)
 and [Catz](https://github.com/sp00nznet/catz-recomp) recomps.
 
-![The first turn: the settlers moved east, revealing the coast](docs/screenshots/in-game-moved.png)
+![A new game: the intro, setup, founding Rome, the city screen, the Civilopedia](docs/screenshots/hero.gif)
 
 ## Getting Started
 
@@ -42,17 +42,19 @@ one sentence, and the details are in `setup.log`. Building by hand is in
 
 ## Status
 
-**v0.1.0-dev, early alpha: in game, the map draws and the settlers move.**
-The lift is 38,147 functions with 2 unresolved, from pcrecomp's own code map
-(no IDA).
+**v0.1.0-dev, alpha: it plays. Found cities, end turns, meet other
+civilizations, save and load.** Three 7-minute runs of random input end
+without a crash, one of them at 1500 BC.
 
 | | State |
 |---|---|
-| Intro movies (MicroProse, credits) | run, full frame |
-| Main menu, new game, world setup, tribe, leader, introduction | run, with Enter for every default |
-| The game screen | runs: terrain, coast, the settlers, the World map and the chrome draw; arrow keys move the settlers; autosave writes `AUTO_1.SAV` |
-| Labels in the game's own list and edit controls | blank (tribe and leader names are empty) |
-| Founding a city, later turns | not yet tried |
+| Intro movies, main menu, new game, world setup, tribe, leader | run |
+| The map, World and Status windows, units, End Turn | run |
+| Founding a city, the city view and city screen | run |
+| Advisor reports, Demographics, Top Five Cities, Civilopedia, Hall of Fame | open and draw |
+| Text boxes (tribe, leader and city names) | show their text |
+| Saving, loading, autosave | a saved game loads back as it was |
+| Wars, wonders, the later ages, the space race | not yet tried |
 | Sound, music, multiplayer | not yet |
 | Headless mode, conformance harness | not yet; runs are checked by hand ([docs/testing.md](docs/testing.md)) |
 
@@ -67,7 +69,8 @@ Real output of `build\civnet.exe`, recompiled code throughout, captured with
 | | |
 |---|---|
 | ![World setup](docs/screenshots/world-setup.png) | ![Choose your tribe](docs/screenshots/choose-tribe.png) |
-| ![The introduction](docs/screenshots/leader.png) | ![The game screen before the map fix: still black](docs/screenshots/in-game-wip.png) |
+| ![Rome is founded](docs/screenshots/city-founded.png) | ![The adviser reports: Military Status](docs/screenshots/military.png) |
+| ![The city screen](docs/screenshots/city-screen.png) | ![The Civilopedia](docs/screenshots/civilopedia.png) |
 
 ## Documentation
 
