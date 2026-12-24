@@ -61,6 +61,21 @@ without a crash, one of them at 1500 BC.
 [docs/bringup.md](docs/bringup.md) is the log of each wall and its fix, and
 [ROADMAP.md](ROADMAP.md) what comes next.
 
+## The window
+
+The game still draws its 640x480 screen; pcrecomp's shared presenter
+([docs/PRESENT.md](https://github.com/sp00nznet/pcrecomp/blob/main/docs/PRESENT.md))
+scales it into a resizable window. Settings are kept in `civnet.ini` beside
+the program.
+
+| | |
+|---|---|
+| F12, `--scale` | sharp-bilinear (default), smooth, CRT, nearest, integer |
+| F9, `--look vivid` | vivid color |
+| F11 or Alt+Enter, `--fullscreen` | borderless fullscreen |
+| F10, or right-click on the black bars | the settings menu, with smooth pixel art (Scale2x, `--smooth`) |
+| `--classic` | the game's own fixed 640x480 window |
+
 ## Screenshots
 
 Real output of `build\civnet.exe`, recompiled code throughout, captured with

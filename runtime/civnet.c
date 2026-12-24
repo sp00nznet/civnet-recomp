@@ -3,6 +3,8 @@
  * - WinG: CivNet loads WING.DLL with LoadLibrary and takes every function with
  *   GetProcAddress, so the host's WinG shims (reached through imports in
  *   Space Bucks) are handed out here as host thunks (RecompGame.proc_address).
+ * - The player's window: pcrecomp's presenter, fed from the game's hidden
+ *   windows (win16_present.h); --classic plays in the game's own.
  * - INT 2Fh AX=1689h, Windows' "kernel idle": the game makes it while it waits.
  */
 #include <windows.h>
@@ -11,6 +13,7 @@
 #include <stdlib.h>
 #include "recomp_game.h"
 #include "cpu.h"
+#include "win16_present.h"
 
 void WING_WINGCREATEDC(CPU *cpu);
 void WING_WINGRECOMMENDDIBFORMAT(CPU *cpu);
@@ -115,7 +118,7 @@ static BOOL CALLBACK shot_each(HWND w, LPARAM lp)
     (void)lp;
     DWORD pid;
     GetWindowThreadProcessId(w, &pid);
-    if (pid != GetCurrentProcessId() || !IsWindowVisible(w)) return TRUE;
+    if (pid != GetCurrentProcessId() || !IsWindowVisible(w) || w == (HWND)present_window()) return TRUE;
     char path[MAX_PATH];
     if (g_shot_n == 0) snprintf(path, sizeof path, "%s", g_shot_path);
     else {
@@ -159,7 +162,7 @@ static BOOL CALLBACK find_pop(HWND w, LPARAM main)
 {
     DWORD pid;
     GetWindowThreadProcessId(w, &pid);
-    if (pid == GetCurrentProcessId() && IsWindowVisible(w) && w != (HWND)main) { g_pop = w; return FALSE; }
+    if (pid == GetCurrentProcessId() && IsWindowVisible(w) && w != (HWND)main && w != (HWND)present_window()) { g_pop = w; return FALSE; }
     return TRUE;
 }
 
@@ -331,9 +334,16 @@ static void parse_due(const char *s, int action)
     }
 }
 
+present_hooks present_title = {
+    .name = "CivNet", .frame = win16_present_frame, .key = win16_present_key, .mouse = win16_present_mouse,
+    .tick = win16_present_tick, .cursor = win16_present_cursor,
+    .menu = win16_present_menu, .command = win16_present_command,
+};
+
 static void civnet_start(struct CPU *cpu)
 {
     (void)cpu;
+    win16_present_start();
     parse_due(getenv("CIVNET_SHOT"), 0);
     parse_due(getenv("CIVNET_KEYS"), 1);
     qsort(g_shots, g_nshots, sizeof g_shots[0], by_time);
@@ -355,6 +365,7 @@ const RecompGame recomp_game = {
     .selector_step = 8,                /* tools/relift.py */
     /* Its framework unlinks a window from its parent in WM_DESTROY. */
     .destroy_message = 1,
+    .asks_to_close = 1,                /* "Are you sure you want to Quit?" */
     /* Its WinG surfaces show through the palette it realises and animates. */
     .wing_screen_palette = 1,
     /* ... with the system's 20 static colours, which its dialogs use. */

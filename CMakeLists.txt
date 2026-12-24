@@ -45,7 +45,11 @@ target_compile_options(civnet_segments PRIVATE
 # plus the handful of facts about CivNet they need (runtime/civnet.c).
 file(GLOB RUNTIME_SOURCES CONFIGURE_DEPENDS "${WIN16_RT}/host/*.c")
 list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/main\\.c$")
-add_library(civnet_runtime STATIC ${RUNTIME_SOURCES} runtime/civnet.c)
+add_library(civnet_runtime STATIC ${RUNTIME_SOURCES} runtime/civnet.c
+    "${WIN16_RT}/present/win16_present.c")
+target_include_directories(civnet_runtime PRIVATE "${WIN16_RT}/present")
+include("${PCRECOMP_DIR}/cmake/pcrecomp_present.cmake")
+pcrecomp_present(civnet_runtime)
 if(CIVNET_TRACE)
     target_compile_definitions(civnet_runtime PRIVATE RECOMP_TRACE_WIN16)
 endif()

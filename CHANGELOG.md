@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- A resizable window with GPU scaling, fullscreen, vivid color, CRT and smooth
+  pixel art, from pcrecomp's shared presenter (`win16_present`). `--classic`
+  keeps the old window.
 - Playable: found cities, end turns, meet other civilizations, open the
   reports and the Civilopedia, save and load. Needs pcrecomp's
   `win16-civnet-play` changes.
@@ -15,6 +18,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - Text boxes were blank, dialogs opened under the map or ignored the mouse,
   saves were not written, and the game stopped after about 250 windows.
+- Closing the window asks "Are you sure you want to Quit?" and heeds the
+  answer; it destroyed the game's window and left the program running.
 
 ## [0.1.0] - 2026-11-20
 
