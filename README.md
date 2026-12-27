@@ -55,7 +55,9 @@ without a crash, one of them at 1500 BC.
 | Text boxes (tribe, leader and city names) | show their text |
 | Saving, loading, autosave | a saved game loads back as it was |
 | Wars, wonders, the later ages, the space race | not yet tried |
-| Sound, music, multiplayer | not yet |
+| Sound effects | requested and found; not yet checked by ear |
+| Music (the CD's tracks) | plays from a BIN/CUE ([below](#music)); tested with a made-up disc |
+| Multiplayer | not yet |
 | Headless mode, conformance harness | not yet; runs are checked by hand ([docs/testing.md](docs/testing.md)) |
 
 [docs/bringup.md](docs/bringup.md) is the log of each wall and its fix, and
@@ -75,6 +77,20 @@ the program.
 | F11 or Alt+Enter, `--fullscreen` | borderless fullscreen |
 | F10, or right-click on the black bars | the settings menu, with smooth pixel art (Scale2x, `--smooth`) |
 | `--classic` | the game's own fixed 640x480 window |
+
+## Music
+
+CivNet's music is the CD's audio tracks (2 to 18), which a copy of its files
+or an `.iso` doesn't have. Rip the disc to BIN/CUE and put both files in
+`game\`, or name the `.cue` with `--cue FILE` or in `civnet.ini`:
+
+```
+[sound]
+cue=D:\discs\civnet.cue
+```
+
+Without one the game asks the CD drive, as it did in 1995: any audio CD in it
+plays. F10 has **Mute** (a real CD drive isn't muted).
 
 ## Screenshots
 

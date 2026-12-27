@@ -5,6 +5,8 @@
  *   Space Bucks) are handed out here as host thunks (RecompGame.proc_address).
  * - The player's window: pcrecomp's presenter, fed from the game's hidden
  *   windows (win16_present.h); --classic plays in the game's own.
+ * - The music is CD tracks 2-18: from the player's BIN/CUE when there is one
+ *   (cd_music), else from the CD drive, as the game asks.
  * - INT 2Fh AX=1689h, Windows' "kernel idle": the game makes it while it waits.
  */
 #include <windows.h>
@@ -14,6 +16,7 @@
 #include "recomp_game.h"
 #include "cpu.h"
 #include "win16_present.h"
+#include "win16_cdaudio.h"
 
 void WING_WINGCREATEDC(CPU *cpu);
 void WING_WINGRECOMMENDDIBFORMAT(CPU *cpu);
@@ -337,13 +340,24 @@ static void parse_due(const char *s, int action)
 present_hooks present_title = {
     .name = "CivNet", .frame = win16_present_frame, .key = win16_present_key, .mouse = win16_present_mouse,
     .tick = win16_present_tick, .cursor = win16_present_cursor,
-    .menu = win16_present_menu, .command = win16_present_command,
+    .menu = win16_present_menu, .command = win16_present_command, .mute = win16_sound_mute,
 };
+
+/* --cue FILE, civnet.ini's [sound] cue=FILE, or a .cue in the game's folder. */
+static void cd_music(void)
+{
+    char cue[MAX_PATH] = "";
+    present_ini_get("sound", "cue", "", cue, sizeof cue);
+    for (int i = 1; i + 1 < __argc; i++)
+        if (!strcmp(__argv[i], "--cue")) snprintf(cue, sizeof cue, "%s", __argv[i + 1]);
+    win16_cdaudio(cue[0] ? cue : RECOMP_DATA_DIR);
+}
 
 static void civnet_start(struct CPU *cpu)
 {
     (void)cpu;
     win16_present_start();
+    cd_music();
     parse_due(getenv("CIVNET_SHOT"), 0);
     parse_due(getenv("CIVNET_KEYS"), 1);
     qsort(g_shots, g_nshots, sizeof g_shots[0], by_time);

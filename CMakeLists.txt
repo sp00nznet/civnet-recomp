@@ -46,8 +46,12 @@ target_compile_options(civnet_segments PRIVATE
 file(GLOB RUNTIME_SOURCES CONFIGURE_DEPENDS "${WIN16_RT}/host/*.c")
 list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/main\\.c$")
 add_library(civnet_runtime STATIC ${RUNTIME_SOURCES} runtime/civnet.c
-    "${WIN16_RT}/present/win16_present.c")
-target_include_directories(civnet_runtime PRIVATE "${WIN16_RT}/present")
+    "${WIN16_RT}/present/win16_present.c"
+    "${WIN16_RT}/cdaudio/win16_cdaudio.c"      # the CD music, from a BIN/CUE
+    "${PCRECOMP_DIR}/runtime/native32/mcicd32.c" "${PCRECOMP_DIR}/runtime/cdda/cdda.c")
+target_include_directories(civnet_runtime PRIVATE "${WIN16_RT}/present" "${WIN16_RT}/cdaudio" "${PCRECOMP_DIR}/runtime")
+set_source_files_properties("${PCRECOMP_DIR}/runtime/native32/mcicd32.c" "${WIN16_RT}/cdaudio/win16_cdaudio.c"
+    PROPERTIES INCLUDE_DIRECTORIES "${PCRECOMP_DIR}/runtime/recomp32")
 include("${PCRECOMP_DIR}/cmake/pcrecomp_present.cmake")
 pcrecomp_present(civnet_runtime)
 if(CIVNET_TRACE)

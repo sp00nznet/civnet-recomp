@@ -13,6 +13,10 @@ build\civnet.exe
 Both work on the game's own 640x480 windows, hidden behind the presenter's.
 `PRESENT_SHOT=file.bmp` with `PRESENT_SHOT_AT=S` saves the scaled picture.
 
+`RECOMP_LOG_SOUND=1` prints each effect asked for and the file it found, `RECOMP_LOG_MCI=1`
+each CD command; `PCRECOMP_MUTE=1` keeps both quiet. Random commands can save a changed
+window layout to `game/CIVNET.PRF`: delete it before taking screenshots.
+
 `CIVNET_KEYS` takes `S:enter`, `S:esc`, `S:space`, `S:tab`, `S:up`, `S:down`, `S:left`, `S:right`, `S:item:N`, `S:pop:x:y`, `S:click:x:y` (client
 coordinates of the main window), `S:quit`, `S:ring` (print the recent lifted
 calls), `S:peek:SEG:OFF:N`, `S:cmd:ID` (a menu command), `S:tree` (the window tree), and `S:snap` (with

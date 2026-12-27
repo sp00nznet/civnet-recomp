@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Music: the CD's audio tracks from a BIN/CUE in `game\`, `--cue FILE` or
+  `civnet.ini`. Mute in the F10 menu, for music and effects.
 - A resizable window with GPU scaling, fullscreen, vivid color, CRT and smooth
   pixel art, from pcrecomp's shared presenter (`win16_present`). `--classic`
   keeps the old window.

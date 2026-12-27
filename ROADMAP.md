@@ -8,12 +8,13 @@
   drawn and the settlers moving.
 - Found a city, end turns, every report window, save and load.
 - Setup.cmd, from the ZIP download to a shortcut.
+- Sound effects, and music from a BIN/CUE of the CD.
 
 ## Next
 - Play on: wars, wonders, the later ages.
 
 ## Then
-- Sound and music; then multiplayer over SMEDSNET.
+- Multiplayer over SMEDSNET.
 - A conformance harness: a fixed list of milestones (boot, intro, menus, the
   game screen) checked by `CIVNET_SHOT` captures, with a pass count in the
   README and a netlab `QA` line.

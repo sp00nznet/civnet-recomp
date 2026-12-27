@@ -64,8 +64,12 @@ Nearly all of this went into pcrecomp's Win16 host (PRs #179 and up).
     surface or the 256th window ended the game. All are recycled now.
 15. **Stray lines** across the reports: the pen position of a WinG DC was
     never kept, so every line started at 0,0.
+16. **Sound.** Nothing was missing for the effects (`sndPlaySound` on 13 WAVs);
+    every test run had been muted and logged nothing. The music is MCI
+    `cdaudio`, TMSF, one `PLAY FROM track TO track+1 NOTIFY` at a time;
+    pcrecomp's `win16/cdaudio` answers it from a CUE. At a track's end the
+    game only forgets what was playing, so silence until its next cue is right.
 
 ## Next
 
 - Play on: wars, wonders, the later ages.
-- Sound and music.
